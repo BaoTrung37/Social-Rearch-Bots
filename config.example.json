@@ -1,0 +1,30 @@
+{
+  "queries": [
+    "AI Agent 2026",
+    "xu hướng công nghệ Việt Nam"
+  ],
+  "platforms": [
+    "facebook",
+    "threads",
+    "linkedin",
+    "x",
+    "reddit",
+    "rss"
+  ],
+  "limit": 15,
+  "since": "2026-01-01",
+  "settings": {
+    "language": "vi",
+    "country": "VN",
+    "facebook_page_ids": [],
+    "linkedin_author_urns": [],
+    "subreddits": [
+      "artificial",
+      "MachineLearning",
+      "VietNam"
+    ],
+    "rss_feeds": [
+      "https://vnexpress.net/rss/so-hoa.rss"
+    ]
+  }
+}

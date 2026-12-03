@@ -1,0 +1,75 @@
+name: Scheduled Social Research Bot
+
+on:
+  schedule:
+    # Chạy tự động mỗi ngày lúc 08:00 sáng giờ Việt Nam (01:00 UTC)
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "Từ khóa nghiên cứu (để trống = dùng config.example.json)"
+        required: false
+        default: ""
+      platforms:
+        description: "Nền tảng (facebook,threads,linkedin,x,reddit,rss)"
+        required: false
+        default: "facebook,threads,linkedin,x,reddit,rss"
+      limit:
+        description: "Số bài tối đa / nền tảng"
+        required: false
+        default: "15"
+
+jobs:
+  collect-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install optional dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run research bots & send to Telegram
+        env:
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          GOOGLE_CSE_API_KEY: ${{ secrets.GOOGLE_CSE_API_KEY }}
+          GOOGLE_CSE_CX: ${{ secrets.GOOGLE_CSE_CX }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESEARCH_LANG: "vi"
+          RESEARCH_COUNTRY: "VN"
+        run: |
+          if [ -n "${{ github.event.inputs.query }}" ]; then
+            python run.py \
+              -q "${{ github.event.inputs.query }}" \
+              -p "${{ github.event.inputs.platforms }}" \
+              --limit "${{ github.event.inputs.limit }}" \
+              --out-dir output \
+              --notify-telegram
+          else
+            CONFIG_FILE="config.json"
+            if [ ! -f "$CONFIG_FILE" ]; then
+              CONFIG_FILE="config.example.json"
+            fi
+            python run.py \
+              --config "$CONFIG_FILE" \
+              --out-dir output \
+              --notify-telegram
+          fi
+
+      - name: Upload CSV/JSON artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-output-${{ github.run_number }}
+          path: output/
+          retention-days: 14

@@ -1,0 +1,4 @@
+# Optional packages (project works out-of-the-box with Python 3.9+ stdlib)
+# Install these for better DuckDuckGo reliability and .env support:
+ddgs>=8.0.0
+python-dotenv>=1.0.0

@@ -1,0 +1,16 @@
+services:
+  - type: worker
+    name: social-research-telegram-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ALLOWED_CHAT_IDS
+        sync: false
+      - key: SERPER_API_KEY
+        sync: false
+      - key: RESEARCH_LANG
+        value: vi
+      - key: RESEARCH_COUNTRY
+        value: VN
